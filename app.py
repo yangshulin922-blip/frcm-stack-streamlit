@@ -14,17 +14,25 @@ html,body,p,h1,h2,h3,label,input,button,[data-testid="stMarkdownContainer"],
 [data-testid="stNumberInput"] *,[data-testid="stCaptionContainer"] * {
  font-family:"Times New Roman",Times,serif !important;
 }
-.main .block-container {max-width:1120px;padding:1.8rem 2.5rem 1rem;}
-h1 {font-size:2.1rem !important;color:#203d52;}
-h3 {font-size:1.25rem !important;color:#203d52;}
-.stNumberInput label p {font-size:1rem !important;}
-.stNumberInput input {font-size:1.05rem !important;background:#f6f8fa;}
-div[data-testid="stVerticalBlock"] {gap:.65rem;}
-.stButton button {background:#28526b;color:white;border:0;border-radius:5px;font-size:1.1rem;}
+.main .block-container,[data-testid="stMainBlockContainer"] {max-width:1280px;padding:3rem 2rem 1rem;}
+h1 {font-size:2.25rem !important;color:#203d52;}
+h3 {font-size:1.5rem !important;color:#203d52;}
+.parameter-label {font-size:22px !important;line-height:1.2;color:#203d52;font-weight:600;}
+.parameter-label sub {font-size:.75em;}
+.stNumberInput input,[data-testid="stNumberInput"] input {
+ font-size:24px !important;line-height:1.25 !important;color:#163b50 !important;
+ background:#f6f8fa;font-variant-numeric:tabular-nums;
+}
+[data-testid="stCaptionContainer"] p,.stCaption p {
+ font-size:18px !important;line-height:1.2 !important;color:#425563 !important;
+}
+div[data-testid="stVerticalBlock"] {gap:.35rem;}
+.stButton button {background:#28526b;color:white;border:0;border-radius:5px;font-size:22px !important;}
+.stButton button p {font-size:22px !important;}
 .prediction {padding:14px 22px;background:#edf5f4;border-left:5px solid #438580;margin:12px 0;}
-.prediction strong {font-size:2rem;color:#234f50;}
-.prediction span {font-size:1rem;}
-.subtitle {color:#546675;font-size:1.05rem;margin-bottom:12px;}
+.prediction strong {font-size:2.5rem;color:#234f50;}
+.prediction span {font-size:20px;}
+.subtitle {color:#425563;font-size:18px;margin-bottom:8px;}
 footer {visibility:hidden;}
 </style>''',unsafe_allow_html=True)
 
@@ -61,7 +69,7 @@ for col,keys in zip(columns,[features[:6],features[6:]]):
             row=limits.loc[name]
             base,sub,unit=symbols[name]
             description=labels[name].rsplit(' ',2)[0]
-            st.markdown(f'<div style="font-size:16px">{description} <i>{base}</i><sub>{sub}</sub> ({unit})</div>',unsafe_allow_html=True)
+            st.markdown(f'<div class="parameter-label">{description} <i>{base}</i><sub>{sub}</sub> ({unit})</div>',unsafe_allow_html=True)
             values[name]=st.number_input(labels[name],label_visibility='collapsed',
                 min_value=float(row.development_min),max_value=float(row.development_max),
                 value=float(row.development_median),format='%.3f',key=name,
