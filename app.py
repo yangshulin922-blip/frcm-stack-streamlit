@@ -19,6 +19,7 @@ h1 {font-size:2.25rem !important;color:#203d52;}
 h3 {font-size:1.5rem !important;color:#203d52;}
 .parameter-label {font-size:22px !important;line-height:1.2;color:#203d52;font-weight:600;margin-bottom:8px;}
 .parameter-label sub {font-size:.75em;}
+.input-range {font-size:18px !important;line-height:1.2;color:#425563;}
 .stNumberInput input,[data-testid="stNumberInput"] input {
  font-size:24px !important;line-height:1.25 !important;color:#163b50 !important;
  background:#f6f8fa;font-variant-numeric:tabular-nums;
@@ -75,7 +76,7 @@ for col,keys in zip(columns,[features[:6],features[6:]]):
                 min_value=float(row.development_min),max_value=float(row.development_max),
                 value=float(row.development_median),format='%.3f',key=name,
                 help=f'Development range: {row.development_min:g}–{row.development_max:g}.')
-            st.caption(f'Input range: {row.development_min:g}–{row.development_max:g} {unit}')
+            st.markdown(f'<div class="input-range">Input range: {row.development_min:g}–{row.development_max:g} {unit}</div>',unsafe_allow_html=True)
 
 submitted=st.button('Predict peak load',use_container_width=True)
 if submitted:
