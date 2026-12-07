@@ -1,5 +1,7 @@
 # FRCM–Concrete Streamlit prediction interface
 
-Deployment entrypoint: app.py. Python 3.12.
+Entry point: app.py. Python 3.12.
 
-Archived stacking ensemble with eleven input descriptors and visible development-set ranges. Inference only; no model fitting is performed by the interface.
+Eleven input fields show inclusive development ranges and units directly. The archived stacking ensemble and fitted preprocessing are loaded without training. The default median-input prediction is 12.78 kN.
+
+Deploy these files to Streamlit Community Cloud from a GitHub repository. Do not upload secrets or the raw specimen database.

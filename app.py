@@ -1,0 +1,87 @@
+"""Streamlit interface for the archived development-fitted stacking model."""
+from pathlib import Path
+import hashlib
+import joblib
+import numpy as np
+import pandas as pd
+import streamlit as st
+from reanalysis import FittedStack
+
+ROOT=Path(__file__).resolve().parent
+st.set_page_config(page_title='FRCM–Concrete Peak Load Prediction',layout='wide')
+st.markdown('''<style>
+html,body,p,h1,h2,h3,label,input,button,[data-testid="stMarkdownContainer"],
+[data-testid="stNumberInput"] *,[data-testid="stCaptionContainer"] * {
+ font-family:"Times New Roman",Times,serif !important;
+}
+.main .block-container {max-width:1120px;padding:1.8rem 2.5rem 1rem;}
+h1 {font-size:2.1rem !important;color:#203d52;}
+h3 {font-size:1.25rem !important;color:#203d52;}
+.stNumberInput label p {font-size:1rem !important;}
+.stNumberInput input {font-size:1.05rem !important;background:#f6f8fa;}
+div[data-testid="stVerticalBlock"] {gap:.65rem;}
+.stButton button {background:#28526b;color:white;border:0;border-radius:5px;font-size:1.1rem;}
+.prediction {padding:14px 22px;background:#edf5f4;border-left:5px solid #438580;margin:12px 0;}
+.prediction strong {font-size:2rem;color:#234f50;}
+.prediction span {font-size:1rem;}
+.subtitle {color:#546675;font-size:1.05rem;margin-bottom:12px;}
+footer {visibility:hidden;}
+</style>''',unsafe_allow_html=True)
+
+@st.cache_resource
+def load_artifacts():
+    pack=joblib.load(ROOT/'random_models.joblib')
+    limits=pd.read_csv(ROOT/'applicability_ranges.csv').set_index('feature')
+    return pack['models']['Stacking'],pack['features'],limits
+
+st.title('FRCM–Concrete Peak Load Prediction')
+st.markdown('<div class="subtitle">Stacking ensemble · ANN / SVR / LightGBM / XGBoost / CatBoost</div>',unsafe_allow_html=True)
+try:
+    model,features,limits=load_artifacts()
+except Exception:
+    st.error('The archived model could not be loaded. Check the deployment files and package versions.')
+    st.stop()
+
+# Plain-text symbols keep all letters in Times New Roman without relying on
+# visually similar Unicode glyphs or a separate equation font.
+labels={
+ 'bc':'Concrete width bc (mm)', 'fck':'Concrete compressive strength fck (MPa)',
+ 'tf':'Reported thickness tf (mm)', 'bf':'Bonded width bf (mm)',
+ 'Lf':'Bonded length Lf (mm)', 'ff':'Reinforcement tensile strength ff (MPa)',
+ 'Ef':'Reinforcement elastic modulus Ef (GPa)', 'fc':'Matrix compressive strength fc (MPa)',
+ 'ft':'Matrix tensile strength ft (MPa)', 'εtu(‰)':'Ultimate tensile strain εtu (‰)',
+ 'Af':'Reinforcement cross-sectional area Af (mm²)'}
+symbols={'bc':('b','c','mm'),'fck':('f','ck','MPa'),'tf':('t','f','mm'),'bf':('b','f','mm'),'Lf':('L','f','mm'),'ff':('f','f','MPa'),'Ef':('E','f','GPa'),'fc':('f','c','MPa'),'ft':('f','t','MPa'),'εtu(‰)':('ε','tu','‰'),'Af':('A','f','mm²')}
+st.subheader('Input parameters')
+values={}
+columns=st.columns(2,gap='large')
+for col,keys in zip(columns,[features[:6],features[6:]]):
+    with col:
+        for name in keys:
+            row=limits.loc[name]
+            base,sub,unit=symbols[name]
+            description=labels[name].rsplit(' ',2)[0]
+            st.markdown(f'<div style="font-size:16px">{description} <i>{base}</i><sub>{sub}</sub> ({unit})</div>',unsafe_allow_html=True)
+            values[name]=st.number_input(labels[name],label_visibility='collapsed',
+                min_value=float(row.development_min),max_value=float(row.development_max),
+                value=float(row.development_median),format='%.3f',key=name,
+                help=f'Development range: {row.development_min:g}–{row.development_max:g}.')
+            st.caption(f'Input range: {row.development_min:g}–{row.development_max:g} {unit}')
+
+submitted=st.button('Predict peak load',use_container_width=True)
+if submitted:
+    xx=np.array([[values[k] for k in features]],dtype=float)
+    if not np.isfinite(xx).all():
+        st.error('Enter finite numerical values for all eleven descriptors.')
+    else:
+        pred=float(model.predict(xx)[0])
+        if not np.isfinite(pred) or pred<0:
+            st.error('The model returned a nonphysical prediction for this input combination.')
+        else:
+            st.markdown(f'<div class="prediction"><span>Predicted source-reported peak load</span><br><strong>{pred:.2f} kN</strong></div>',unsafe_allow_html=True)
+
+st.caption('Input bounds follow the development-set ranges. Af denotes reinforcement cross-sectional area, not bonded plan area.')
+st.caption('Research prediction interface · Archived 366-record development fit · Performance and applicability are reported in the accompanying manuscript.')
+with st.expander('Model provenance'):
+    st.write('Fixed archived ensemble and preprocessing; no fitting is performed by this application.')
+    st.code(hashlib.sha256((ROOT/'random_models.joblib').read_bytes()).hexdigest(),language=None)
