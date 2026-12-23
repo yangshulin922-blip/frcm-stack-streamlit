@@ -40,12 +40,12 @@ footer {visibility:hidden;}
 
 @st.cache_resource
 def load_artifacts():
-    pack=joblib.load(ROOT/'stack_467.joblib')
-    limits=pd.read_csv(ROOT/'applicability_ranges.csv').set_index('feature')
+    pack=joblib.load(ROOT/'stack_510.joblib')
+    limits=pd.read_csv(ROOT/'training_ranges.csv').set_index('feature')
     return pack,pack['features'],limits
 
 st.title('FRCM–Concrete Peak Load Prediction')
-st.markdown('<div class="subtitle">Stacking ensemble · DT / ANN / CatBoost</div>',unsafe_allow_html=True)
+st.markdown('<div class="subtitle">Stacking ensemble · ANN / SVR / LightGBM / XGBoost / CatBoost</div>',unsafe_allow_html=True)
 try:
     model,features,limits=load_artifacts()
 except Exception:
@@ -73,10 +73,10 @@ for col,keys in zip(columns,[features[:6],features[6:]]):
             description=labels[name].rsplit(' ',2)[0]
             st.markdown(f'<div class="parameter-label">{description} <i>{base}</i><sub>{sub}</sub> ({unit})</div>',unsafe_allow_html=True)
             values[name]=st.number_input(labels[name],label_visibility='collapsed',
-                min_value=float(row.development_min),max_value=float(row.development_max),
-                value=float(row.development_median),format='%.3f',key=name,
-                help=f'Development range: {row.development_min:g}–{row.development_max:g}.')
-            st.markdown(f'<div class="input-range">Input range: {row.development_min:g}–{row.development_max:g} {unit}</div>',unsafe_allow_html=True)
+                min_value=float(row.lower),max_value=float(row.upper),
+                value=float(row['median']),format='%.4f' if name=='Af' else '%.3f',key=name,
+                help=f'Training range: {row.lower:g}–{row.upper:g}.')
+            st.markdown(f'<div class="input-range">Input range: {row.lower:g}–{row.upper:g} {unit}</div>',unsafe_allow_html=True)
 
 submitted=st.button('Predict peak load',use_container_width=True)
 if submitted:
@@ -85,13 +85,13 @@ if submitted:
         st.error('Enter finite numerical values for all eleven descriptors.')
     else:
         pred=float(predict_peak_load(model, xx)[0])
-        if not np.isfinite(pred) or pred<0:
+        if not np.isfinite(pred) or pred<=0:
             st.error('The model returned a nonphysical prediction for this input combination.')
         else:
             st.markdown(f'<div class="prediction"><span>Predicted peak tensile force per bonded strip</span><br><strong>{pred:.2f} kN</strong></div>',unsafe_allow_html=True)
 
-st.caption('Input bounds follow the development-set ranges. A_f denotes the cross-sectional area of the longitudinal reinforcement. The bounds describe individual inputs. Use combinations representative of the tested systems.')
-st.caption('Research prediction interface · 467 test records · Model fitted on 326 training records · Performance and applicability are reported in the accompanying manuscript.')
+st.caption('Input bounds follow the training-set ranges. A_f denotes the cross-sectional area of the longitudinal reinforcement. The bounds describe individual inputs. Use combinations representative of the tested systems.')
+st.caption('Research prediction interface · 510 records · Model fitted on 357 training records · Performance and applicability are reported in the accompanying manuscript.')
 with st.expander('Model provenance'):
-    st.write('Fixed three-learner ensemble with sample-specific adaptive weights.')
-    st.code(hashlib.sha256((ROOT/'stack_467.joblib').read_bytes()).hexdigest(),language=None)
+    st.write('Five-learner stacking ensemble with fixed weights.')
+    st.code(hashlib.sha256((ROOT/'stack_510.joblib').read_bytes()).hexdigest(),language=None)
