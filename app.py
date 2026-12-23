@@ -5,7 +5,7 @@ import joblib
 import numpy as np
 import pandas as pd
 import streamlit as st
-from predictor import predict_peak_load
+from predictor_510 import predict_peak_load
 
 ROOT=Path(__file__).resolve().parent
 st.set_page_config(page_title='FRCM–Concrete Peak Load Prediction',layout='wide')
