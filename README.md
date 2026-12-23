@@ -1,4 +1,4 @@
-# FRCM–Concrete Peak Load Prediction
+# FRCM–Concrete Bond Capacity Prediction
 
 Run python -m streamlit run app.py with Python 3.12 and the packages in requirements.txt.
 The model combines ANN, SVR, LightGBM, XGBoost and CatBoost with fixed weights.

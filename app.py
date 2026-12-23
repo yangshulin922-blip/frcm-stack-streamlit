@@ -8,7 +8,7 @@ import streamlit as st
 from predictor_510 import predict_peak_load
 
 ROOT=Path(__file__).resolve().parent
-st.set_page_config(page_title='FRCM–Concrete Peak Load Prediction',layout='wide')
+st.set_page_config(page_title='FRCM–Concrete Bond Capacity Prediction',layout='wide')
 st.markdown('''<style>
 html,body,p,h1,h2,h3,label,input,button,[data-testid="stMarkdownContainer"],
 [data-testid="stNumberInput"] *,[data-testid="stCaptionContainer"] * {
@@ -44,7 +44,7 @@ def load_artifacts():
     limits=pd.read_csv(ROOT/'training_ranges.csv').set_index('feature')
     return pack,pack['features'],limits
 
-st.title('FRCM–Concrete Peak Load Prediction')
+st.title('FRCM–Concrete Bond Capacity Prediction')
 st.markdown('<div class="subtitle">Stacking ensemble · ANN / SVR / LightGBM / XGBoost / CatBoost</div>',unsafe_allow_html=True)
 try:
     model,features,limits=load_artifacts()
@@ -78,7 +78,7 @@ for col,keys in zip(columns,[features[:6],features[6:]]):
                 help=f'Training range: {row.lower:g}–{row.upper:g}.')
             st.markdown(f'<div class="input-range">Input range: {row.lower:g}–{row.upper:g} {unit}</div>',unsafe_allow_html=True)
 
-submitted=st.button('Predict peak load',use_container_width=True)
+submitted=st.button('Predict bond capacity',use_container_width=True)
 if submitted:
     xx=np.array([[values[k] for k in features]],dtype=float)
     if not np.isfinite(xx).all():
@@ -88,7 +88,7 @@ if submitted:
         if not np.isfinite(pred) or pred<=0:
             st.error('The model returned a nonphysical prediction for this input combination.')
         else:
-            st.markdown(f'<div class="prediction"><span>Predicted peak tensile force per bonded strip</span><br><strong>{pred:.2f} kN</strong></div>',unsafe_allow_html=True)
+            st.markdown(f'<div class="prediction"><span>Predicted bond capacity per bonded strip</span><br><strong>{pred:.2f} kN</strong></div>',unsafe_allow_html=True)
 
 st.caption('Input bounds follow the training-set ranges. A_f denotes the cross-sectional area of the longitudinal reinforcement. The bounds describe individual inputs. Use combinations representative of the tested systems.')
 st.caption('Research prediction interface · 510 records · Model fitted on 357 training records · Performance and applicability are reported in the accompanying manuscript.')
